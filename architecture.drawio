@@ -1,0 +1,216 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="var1" name="CDC-SCD-Lakehouse">
+    <mxGraphModel dx="1900" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ============================================================ ЗАГОЛОВОК -->
+        <mxCell id="title" value="Вариант 1 — История в справочнике: CDC → SCD → Lakehouse (ERP «Северный ветер»)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="15" width="1200" height="35" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ ЗОНЫ -->
+        <mxCell id="zone_src" value="1. Источник (OLTP)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#eef7c8;strokeColor=#9bbf30;opacity=60;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=15;fontStyle=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="70" width="260" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="zone_cdc" value="2. CDC и транспорт" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#e4e0a8;strokeColor=#7a7a00;opacity=60;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=15;fontStyle=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="70" width="300" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="zone_proc" value="3. Обработка — микробатч" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;opacity=60;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=15;fontStyle=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="70" width="420" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="zone_lake" value="4. Lakehouse (хранение)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;opacity=60;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=15;fontStyle=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="70" width="480" height="690" as="geometry"/>
+        </mxCell>
+        <mxCell id="zone_use" value="5. Доступ и потребители" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#d3ecef;strokeColor=#00838f;opacity=60;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=15;fontStyle=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="70" width="300" height="690" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ 1. ИСТОЧНИК -->
+        <mxCell id="pg" value="&lt;b&gt;PostgreSQL 16 — ERP&lt;/b&gt;&lt;br&gt;customers · accounts · orders&lt;br&gt;&lt;i&gt;wal_level = logical&lt;/i&gt;&lt;br&gt;слот erp_cdc_slot, pgoutput&lt;br&gt;переезды, смена владельца счёта, статусы заказов" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7c8;strokeColor=#9bbf30;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="210" height="150" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ 2. CDC -->
+        <mxCell id="dbz" value="&lt;b&gt;Debezium 2.7 (Kafka Connect)&lt;/b&gt;&lt;br&gt;PostgresConnector, pgoutput&lt;br&gt;snapshot.mode = initial → затем стриминг WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e4e0a8;strokeColor=#7a7a00;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="320" y="130" width="260" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="kafka" value="&lt;b&gt;Kafka 3.8 (KRaft)&lt;/b&gt;&lt;br&gt;erp.public.customers&lt;br&gt;erp.public.accounts&lt;br&gt;erp.public.orders&lt;br&gt;3 партиции · key = PK ·&lt;br&gt;retention 14 д" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e4e0a8;strokeColor=#7a7a00;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="320" y="310" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="kui" value="&lt;b&gt;Kafka UI&lt;/b&gt;&lt;br&gt;просмотр топиков и коннектора" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e4e0a8;strokeColor=#7a7a00;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="320" y="560" width="260" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ 3. SPARK -->
+        <mxCell id="spark" value="&lt;b&gt;Spark 3.5 Structured Streaming&lt;/b&gt;&lt;br&gt;trigger = processingTime 15 s · foreachBatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f8f0;strokeColor=#009e73;fontSize=12;strokeWidth=1.5;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="640" y="110" width="310" height="455" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1" value="1. readStream(kafka, erp.public.*,&lt;br&gt;subscribePattern, ≤ 5000 offsets/батч) →&lt;br&gt;разбор Debezium: op, before/after, source.lsn" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="165" width="280" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="2. bronze: MERGE по (topic, partition,&lt;br&gt;offset) — сырой журнал без дублей" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="245" width="280" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="3. LSN-guard (≤ применённого → пропуск),&lt;br&gt;сортировка по LSN, хеш SCD2-атрибутов,&lt;br&gt;сравнение с текущей версией" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="325" width="280" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="4. MERGE SCD2 — 1 коммит Iceberg:&lt;br&gt;закрыть is_current + вставить версии" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="415" width="280" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="5. MERGE SCD1 / Type 6: перезапись&lt;br&gt;phone, email, current_owner_id&lt;br&gt;во ВСЕХ версиях ключа" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="495" width="280" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ckpt" value="&lt;b&gt;Checkpoint&lt;/b&gt;&lt;br&gt;offsets Kafka + id батча&lt;br&gt;&lt;i&gt;commit ПОСЛЕ успешной записи&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="640" y="600" width="170" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="policy" value="&lt;b&gt;Политика SCD (конфиг TABLES)&lt;/b&gt;&lt;br&gt;customers: SCD2 city/address/segment,&lt;br&gt;SCD1 name/phone/email&lt;br&gt;accounts: SCD2 owner/status + Type 6&lt;br&gt;orders: SCD2 status/amount" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2f2f2;strokeColor=#7a7a7a;fontSize=10;strokeWidth=1.5;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="825" y="600" width="205" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ 4. LAKEHOUSE -->
+        <mxCell id="lk" value="&lt;b&gt;Lakekeeper 0.9&lt;/b&gt;&lt;br&gt;Iceberg REST Catalog&lt;br&gt;warehouse erp_lake" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="110" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="lkdb" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;метаданные каталога&lt;br&gt;(namespaces, таблицы)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="110" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="minio" value="&lt;b&gt;MinIO — s3://lakehouse/erp&lt;/b&gt;&lt;br&gt;Iceberg v2 · Parquet · merge-on-read" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcebdf;strokeColor=#1e5631;fontSize=12;strokeWidth=1.5;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="260" width="440" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="bronze" value="&lt;b&gt;bronze.cdc_events&lt;/b&gt; — все CDC-события как есть&lt;br&gt;partition (src_table, day)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8c39e;strokeColor=#a0522d;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="320" width="400" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="silver" value="&lt;b&gt;silver — SCD-таблицы&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1e5631;fontSize=12;strokeWidth=1.5;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="410" width="400" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="dim_customer" value="&lt;b&gt;dim_customer&lt;/b&gt; — SCD2 + SCD1&lt;br&gt;valid_from / valid_to / is_current" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="445" width="370" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dim_account" value="&lt;b&gt;dim_account&lt;/b&gt; — SCD Type 6&lt;br&gt;owner_id (история) + current_owner_id (сейчас)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="525" width="370" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dim_order" value="&lt;b&gt;dim_order&lt;/b&gt; — SCD2 статуса заказа&lt;br&gt;new → paid → … → cancelled" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="605" width="370" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ 5. ДОСТУП -->
+        <mxCell id="trino" value="&lt;b&gt;Trino 476&lt;/b&gt;&lt;br&gt;каталог lakehouse (Iceberg REST)&lt;br&gt;SQL «на дату», PIT-join, time travel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d3ecef;strokeColor=#00838f;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="330" width="260" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;Бухгалтерия / аналитики / BI&lt;/b&gt;&lt;br&gt;«кто владел счётом на 01.03»&lt;br&gt;«какой статус был до отмены»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d3ecef;strokeColor=#00838f;fontSize=12;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="540" width="260" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================================ ПОТОКИ ДАННЫХ (сплошные) -->
+        <mxCell id="e_pg_dbz" value="WAL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" edge="1" parent="1" source="pg" target="dbz">
+          <mxGeometry x="-0.6" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbz_kafka" value="JSON-конверт&lt;br&gt;before / after / op / lsn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=0.5;exitY=1;entryX=0.65;entryY=0;" edge="1" parent="1" source="dbz" target="kafka">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_kafka_s1" value="CDC-события,&lt;br&gt;≤ 5000/батч" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="kafka" target="s1">
+          <mxGeometry x="-0.78" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="590" y="375"/><mxPoint x="590" y="192.5"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s1_s2" value="события батча" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_s2_s3" value="события по таблицам" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;" edge="1" parent="1" source="s2" target="s3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_s3_s4" value="новые версии" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_s4_s5" value="последние значения" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_s2_bronze" value="Parquet&lt;br&gt;(append)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s2" target="bronze">
+          <mxGeometry x="-0.5" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1070" y="272.5"/><mxPoint x="1070" y="350"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s4_silver" value="MERGE&lt;br&gt;SCD2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="1" source="s4" target="silver">
+          <mxGeometry x="-0.45" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1070" y="442.5"/><mxPoint x="1070" y="504.5"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s5_silver" value="MERGE SCD1&lt;br&gt;/ Type 6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="1" source="s5" target="silver">
+          <mxGeometry x="-0.5" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1070" y="522.5"/><mxPoint x="1070" y="599"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_minio_trino" value="Parquet +&lt;br&gt;delete-файлы" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;exitX=1;exitY=0.1;entryX=0.269;entryY=0;" edge="1" parent="1" source="minio" target="trino">
+          <mxGeometry x="0.09" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1650" y="304"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_users_trino" value="SQL-запрос / результат" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#1b3d1f;startArrow=block;startFill=1;" edge="1" parent="1" source="users" target="trino">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+
+        <!-- ============================================================ МЕТАДАННЫЕ / УПРАВЛЕНИЕ (пунктир) -->
+        <mxCell id="e_kafka_kui" value="чтение топиков" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=0.65;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="kafka" target="kui">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_spark_ckpt" value="commit offsets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=0.2;exitY=1;entryX=0.365;entryY=0;" edge="1" parent="1" source="spark" target="ckpt">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="48" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_policy_s5" value="колонки SCD1/2/6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=0.5;exitY=0;entryX=0.973;entryY=1;" edge="1" parent="1" source="policy" target="s5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="62" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_spark_lk" value="REST-коммит&lt;br&gt;снапшота" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=1;exitY=0.0989;entryX=0;entryY=0.5;" edge="1" parent="1" source="spark" target="lk">
+          <mxGeometry x="-0.3" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_lk_lkdb" value="указатель на&lt;br&gt;metadata.json" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;" edge="1" parent="1" source="lk" target="lkdb">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_lk_minio" value="metadata.json,&lt;br&gt;manifests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=0.5;exitY=1;entryX=0.2045;entryY=0;" edge="1" parent="1" source="lk" target="minio">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_trino_lk" value="REST: схема и&lt;br&gt;текущий снапшот" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#6d8f3a;exitX=0.5;exitY=0;entryX=0.85;entryY=1;" edge="1" parent="1" source="trino" target="lk">
+          <mxGeometry x="-0.845" relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1710" y="235"/><mxPoint x="1233" y="235"/></Array>
+            <mxPoint x="62" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ============================================================ ЛЕГЕНДА -->
+        <mxCell id="leg_title" value="&lt;b&gt;Легенда&lt;/b&gt;" style="text;html=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="20" y="780" width="80" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_src" value="источник" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7c8;strokeColor=#9bbf30;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="110" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_cdc" value="CDC / транспорт" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e4e0a8;strokeColor=#7a7a00;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="275" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_proc" value="обработка" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9ecd6;strokeColor=#009e73;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="440" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_lake" value="хранение Lakehouse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#86b892;strokeColor=#1e5631;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="605" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_use" value="доступ / потребители" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d3ecef;strokeColor=#00838f;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="770" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_note" value="конфигурация" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2f2f2;strokeColor=#7a7a7a;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="935" y="780" width="150" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_lines" value="── сплошная: поток данных&lt;br&gt;- - пунктир: метаданные / управление" style="text;html=1;fontSize=11;align=left;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="775" width="260" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_bronze" value="bronze-слой (сырой журнал)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8c39e;strokeColor=#a0522d;fontSize=11;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="780" width="190" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

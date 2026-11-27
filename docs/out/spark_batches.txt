@@ -1,0 +1,5 @@
+spark-cdc-1  | [cdc] stream started, trigger=15 seconds
+spark-cdc-1  | [cdc] batch 0: {'customers': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}, 'accounts': {'events': 7, 'close_candidates': 7, 'versions_inserted': 7}, 'orders': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}}
+spark-cdc-1  | [cdc] batch 1: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 5, 'close_candidates': 3, 'versions_inserted': 5}}
+spark-cdc-1  | [cdc] batch 2: {'customers': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}, 'accounts': {'events': 3, 'close_candidates': 3, 'versions_inserted': 3}, 'orders': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}}
+spark-cdc-1  | [cdc] batch 3: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 3, 'close_candidates': 2, 'versions_inserted': 2}}

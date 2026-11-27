@@ -1,0 +1,14 @@
+        tbl         | keys_with_bad_current 
+--------------------+-----------------------
+ dim_account        |                     0 
+ dim_customer       |                     0 
+ dim_order_overlaps |                     0 
+(3 rows)
+    tbl    | current_versions | all_versions 
+-----------+------------------+--------------
+ orders    |                6 |           15 
+ customers |                7 |           10 
+ accounts  |                8 |           12 
+(3 rows)
+ src_table | op | events 
+-----------+----+--------

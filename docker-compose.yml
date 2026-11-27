@@ -1,0 +1,222 @@
+name: pr2-var1
+
+# Практическая №2, вариант 1 — «История в справочнике»: CDC → SCD → Lakehouse.
+# PostgreSQL (ERP) → Debezium → Kafka → Spark Structured Streaming (микробатч, foreachBatch + MERGE)
+# → Iceberg (данные в MinIO, каталог Lakekeeper) → Trino (запросы «на дату»).
+
+x-minio-env: &minio-creds
+  MINIO_ROOT_USER: minioadmin
+  MINIO_ROOT_PASSWORD: minioadmin123
+
+services:
+  # ---------- ИСТОЧНИК: операционная PostgreSQL ----------
+  pg-erp:
+    image: postgres:16-alpine
+    command: >
+      postgres -c wal_level=logical
+               -c max_replication_slots=4
+               -c max_wal_senders=4
+    environment:
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: erp
+      POSTGRES_DB: erp
+    ports:
+      - "5442:5432"
+    volumes:
+      - ./sql/source/01_schema_seed.sql:/docker-entrypoint-initdb.d/01_schema_seed.sql:ro
+      - ./sql/source:/changes:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "erp", "-d", "erp"]
+      interval: 5s
+      retries: 20
+
+  # ---------- ТРАНСПОРТ: Kafka в режиме KRaft ----------
+  kafka:
+    image: apache/kafka:3.8.0
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_RETENTION_HOURS: 336          # 14 дней: можно переиграть поток с нуля
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      retries: 20
+
+  # ---------- CDC: Debezium (Kafka Connect) ----------
+  connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    depends_on:
+      kafka: { condition: service_healthy }
+      pg-erp: { condition: service_healthy }
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: erp-connect
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      HEAP_OPTS: "-Xmx512m -Xms256m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      retries: 30
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    depends_on:
+      kafka: { condition: service_healthy }
+    ports:
+      - "8085:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: erp
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: debezium
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://connect:8083
+      JAVA_OPTS: "-Xmx256m"
+
+  # ---------- ХРАНЕНИЕ: объектное хранилище S3 ----------
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: *minio-creds
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 20
+
+  minio-init:
+    image: minio/minio:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    entrypoint: >
+      sh -c "mc alias set local http://minio:9000 minioadmin minioadmin123 &&
+             mc mb --ignore-existing local/lakehouse"
+    restart: "no"
+
+  # ---------- КАТАЛОГ ICEBERG: Lakekeeper (REST catalog) ----------
+  lakekeeper-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lakekeeper
+      POSTGRES_PASSWORD: lakekeeper
+      POSTGRES_DB: lakekeeper
+    volumes:
+      - lakekeeper-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lakekeeper"]
+      interval: 5s
+      retries: 20
+
+  lakekeeper-migrate:
+    image: &lk quay.io/lakekeeper/catalog:v0.9.5
+    command: ["migrate"]
+    environment: &lk-env
+      LAKEKEEPER__PG_ENCRYPTION_KEY: "var1-demo-encryption-key-not-for-prod"
+      LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://lakekeeper:lakekeeper@lakekeeper-db:5432/lakekeeper
+      LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://lakekeeper:lakekeeper@lakekeeper-db:5432/lakekeeper
+      LAKEKEEPER__BASE_URI: http://lakekeeper:8181
+      LAKEKEEPER__AUTHZ_BACKEND: allowall
+      RUST_LOG: info
+    depends_on:
+      lakekeeper-db: { condition: service_healthy }
+    restart: "no"
+
+  lakekeeper:
+    image: *lk
+    command: ["serve"]
+    environment: *lk-env
+    depends_on:
+      lakekeeper-migrate: { condition: service_completed_successfully }
+    ports:
+      - "8181:8181"
+    healthcheck:
+      test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+      interval: 5s
+      retries: 30
+
+  # ---------- ИНИЦИАЛИЗАЦИЯ: warehouse в Lakekeeper + регистрация Debezium-коннектора ----------
+  setup:
+    image: quay.io/debezium/connect:2.7.3.Final   # берём ради curl, образ уже скачан
+    depends_on:
+      lakekeeper: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+      connect: { condition: service_healthy }
+    entrypoint: ["bash", "/scripts/setup.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+    restart: "no"
+
+  # ---------- ОБРАБОТКА: Spark Structured Streaming (микробатч) ----------
+  spark-cdc:
+    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    user: root
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    environment:
+      TRIGGER: ${CDC_TRIGGER:-15 seconds}      # "availableNow" — дочитать и выйти
+      KAFKA_BOOTSTRAP: kafka:9092
+      AWS_REGION: us-east-1
+      HOME: /root
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 1500m
+      - --conf
+      - spark.jars.ivy=/ivy
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.7.1,org.apache.iceberg:iceberg-aws-bundle:1.7.1
+      - /app/cdc_to_scd.py
+    ports:
+      - "4040:4040"          # Spark UI → вкладка Structured Streaming
+    volumes:
+      - ./spark:/app:ro
+      - spark-ivy:/ivy
+      - spark-checkpoints:/checkpoints
+    mem_limit: 2500m
+
+  # ---------- ДОСТУП: SQL-движок Trino ----------
+  trino:
+    image: trinodb/trino:476
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino/config.properties:/etc/trino/config.properties:ro
+      - ./trino/jvm.config:/etc/trino/jvm.config:ro
+      - ./trino/catalog:/etc/trino/catalog:ro
+      - ./sql/trino:/sql:ro
+    mem_limit: 2g
+
+volumes:
+  minio-data:
+  lakekeeper-db:
+  spark-ivy:
+  spark-checkpoints:

@@ -1,0 +1,36 @@
+        tbl         | keys_with_bad_current 
+--------------------+-----------------------
+ dim_order_overlaps |                     0 
+ dim_account        |                     0 
+ dim_customer       |                     0 
+(3 rows)
+    tbl    | current_versions | all_versions 
+-----------+------------------+--------------
+ accounts  |                8 |           12 
+ orders    |                6 |           15 
+ customers |                7 |           10 
+(3 rows)
+ src_table | op | events 
+-----------+----+--------
+ accounts  | c  |      1 
+ accounts  | r  |      7 
+ accounts  | u  |      4 
+ customers | c  |      1 
+ customers | r  |      6 
+ customers | u  |      5 
+ orders    | c  |      1 
+ orders    | d  |      1 
+ orders    | r  |      6 
+ orders    | u  |      8 
+(10 rows)
+     snapshot_id     |        committed_at         | operation 
+---------------------+-----------------------------+-----------
+ 2713435682879560564 | 2026-11-27 10:58:43.831 UTC | overwrite 
+ 7956181505911451244 | 2026-11-27 10:58:44.261 UTC | overwrite 
+ 4356686645729656813 | 2026-11-27 10:59:49.607 UTC | overwrite 
+  390033671756956077 | 2026-11-27 10:59:50.038 UTC | overwrite 
+ 6075555542020851681 | 2026-11-27 11:00:19.514 UTC | overwrite 
+ 3683411084399398602 | 2026-11-27 11:00:19.998 UTC | overwrite 
+ 3423804372342835407 | 2026-11-27 11:01:04.377 UTC | overwrite 
+ 6502792805842112402 | 2026-11-27 11:01:04.931 UTC | overwrite 
+(8 rows)

@@ -1,0 +1,13 @@
+SERVICE              STATE     STATUS
+connect              running   Up 6 minutes (healthy)
+kafka                running   Up 6 minutes (healthy)
+kafka-ui             running   Up 6 minutes
+lakekeeper           running   Up 6 minutes (healthy)
+lakekeeper-db        running   Up 6 minutes (healthy)
+lakekeeper-migrate   exited    Exited (0) 6 minutes ago
+minio                running   Up 6 minutes (healthy)
+minio-init           exited    Exited (0) 6 minutes ago
+pg-erp               running   Up 6 minutes (healthy)
+setup                exited    Exited (0) 6 minutes ago
+spark-cdc            running   Up 6 minutes
+trino                running   Up 6 minutes (healthy)

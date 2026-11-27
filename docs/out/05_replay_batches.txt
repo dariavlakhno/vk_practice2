@@ -1,0 +1,3 @@
+# после удаления checkpoint: весь топик перечитан заново
+spark-cdc-1  | [cdc] stream started, trigger=15 seconds
+spark-cdc-1  | [cdc] batch 0: {'customers': {'events': 12, 'close_candidates': 0, 'versions_inserted': 0}, 'accounts': {'events': 12, 'close_candidates': 0, 'versions_inserted': 0}, 'orders': {'events': 16, 'close_candidates': 0, 'versions_inserted': 0}}

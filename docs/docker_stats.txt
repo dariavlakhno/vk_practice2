@@ -1,0 +1,10 @@
+NAME                       CPU %     MEM USAGE / LIMIT
+pr2-var1-spark-cdc-1       2.34%     1.375GiB / 2.441GiB
+pr2-var1-trino-1           14.60%    925.3MiB / 2GiB
+pr2-var1-lakekeeper-1      0.00%     12.1MiB / 11.67GiB
+pr2-var1-connect-1         1.94%     455.4MiB / 11.67GiB
+pr2-var1-kafka-ui-1        0.10%     252.3MiB / 11.67GiB
+pr2-var1-lakekeeper-db-1   2.61%     98.3MiB / 11.67GiB
+pr2-var1-pg-erp-1          0.01%     33.81MiB / 11.67GiB
+pr2-var1-kafka-1           6.60%     431.8MiB / 11.67GiB
+pr2-var1-minio-1           4.08%     161.1MiB / 11.67GiB

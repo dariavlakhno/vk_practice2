@@ -1,0 +1,315 @@
+== 1. docker compose up -d
+ Volume pr2-var1_spark-checkpoints Creating 
+ Volume pr2-var1_minio-data Creating 
+ Volume pr2-var1_spark-checkpoints Creating 
+ Volume pr2-var1_spark-ivy Creating 
+ Volume pr2-var1_spark-ivy Creating 
+ Volume pr2-var1_minio-data Creating 
+ Network pr2-var1_default Creating 
+ Network pr2-var1_default Creating 
+ Volume pr2-var1_lakekeeper-db Creating 
+ Volume pr2-var1_lakekeeper-db Creating 
+ Volume pr2-var1_spark-checkpoints Created 
+ Volume pr2-var1_spark-checkpoints Created 
+ Volume pr2-var1_lakekeeper-db Created 
+ Volume pr2-var1_lakekeeper-db Created 
+ Volume pr2-var1_spark-ivy Created 
+ Volume pr2-var1_spark-ivy Created 
+ Volume pr2-var1_minio-data Created 
+ Volume pr2-var1_minio-data Created 
+ Network pr2-var1_default Created 
+ Network pr2-var1_default Created 
+ Container pr2-var1-kafka-1 Creating 
+ Container pr2-var1-pg-erp-1 Creating 
+ Container pr2-var1-lakekeeper-db-1 Creating 
+ Container pr2-var1-minio-1 Creating 
+ Container pr2-var1-minio-1 Created 
+ Container pr2-var1-minio-init-1 Creating 
+ Container pr2-var1-lakekeeper-db-1 Created 
+ Container pr2-var1-lakekeeper-migrate-1 Creating 
+ Container pr2-var1-kafka-1 Created 
+ Container pr2-var1-kafka-ui-1 Creating 
+ Container pr2-var1-pg-erp-1 Created 
+ Container pr2-var1-connect-1 Creating 
+ Container pr2-var1-lakekeeper-migrate-1 Created 
+ Container pr2-var1-lakekeeper-1 Creating 
+ Container pr2-var1-minio-init-1 Created 
+ Container pr2-var1-kafka-ui-1 Created 
+ Container pr2-var1-connect-1 Created 
+ Container pr2-var1-lakekeeper-1 Created 
+ Container pr2-var1-setup-1 Creating 
+ Container pr2-var1-setup-1 Created 
+ Container pr2-var1-spark-cdc-1 Creating 
+ Container pr2-var1-trino-1 Creating 
+ Container pr2-var1-trino-1 Created 
+ Container pr2-var1-spark-cdc-1 Created 
+ Container pr2-var1-minio-1 Starting 
+ Container pr2-var1-kafka-1 Starting 
+ Container pr2-var1-lakekeeper-db-1 Starting 
+ Container pr2-var1-pg-erp-1 Starting 
+ Container pr2-var1-minio-1 Started 
+ Container pr2-var1-minio-1 Waiting 
+ Container pr2-var1-kafka-1 Started 
+ Container pr2-var1-kafka-1 Waiting 
+ Container pr2-var1-lakekeeper-db-1 Started 
+ Container pr2-var1-lakekeeper-db-1 Waiting 
+ Container pr2-var1-pg-erp-1 Started 
+ Container pr2-var1-pg-erp-1 Waiting 
+ Container pr2-var1-kafka-1 Waiting 
+ Container pr2-var1-minio-1 Healthy 
+ Container pr2-var1-minio-init-1 Starting 
+ Container pr2-var1-minio-init-1 Started 
+ Container pr2-var1-lakekeeper-db-1 Healthy 
+ Container pr2-var1-lakekeeper-migrate-1 Starting 
+ Container pr2-var1-lakekeeper-migrate-1 Started 
+ Container pr2-var1-lakekeeper-migrate-1 Waiting 
+ Container pr2-var1-pg-erp-1 Healthy 
+ Container pr2-var1-lakekeeper-migrate-1 Exited 
+ Container pr2-var1-lakekeeper-1 Starting 
+ Container pr2-var1-lakekeeper-1 Started 
+ Container pr2-var1-kafka-1 Healthy 
+ Container pr2-var1-kafka-ui-1 Starting 
+ Container pr2-var1-kafka-ui-1 Started 
+ Container pr2-var1-kafka-1 Healthy 
+ Container pr2-var1-connect-1 Starting 
+ Container pr2-var1-connect-1 Started 
+ Container pr2-var1-lakekeeper-1 Waiting 
+ Container pr2-var1-minio-init-1 Waiting 
+ Container pr2-var1-connect-1 Waiting 
+ Container pr2-var1-minio-init-1 Exited 
+ Container pr2-var1-lakekeeper-1 Healthy 
+ Container pr2-var1-connect-1 Healthy 
+ Container pr2-var1-setup-1 Starting 
+ Container pr2-var1-setup-1 Started 
+ Container pr2-var1-setup-1 Waiting 
+ Container pr2-var1-setup-1 Waiting 
+ Container pr2-var1-setup-1 Exited 
+ Container pr2-var1-setup-1 Exited 
+ Container pr2-var1-trino-1 Starting 
+ Container pr2-var1-spark-cdc-1 Starting 
+ Container pr2-var1-trino-1 Started 
+ Container pr2-var1-spark-cdc-1 Started 
+== 2. initial snapshot Debezium → SCD2 (версия 1 для каждого ключа)
+   ...жду микробатчи Spark
+spark-cdc-1  | [cdc] batch 0: {'customers': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}, 'accounts': {'events': 7, 'close_candidates': 7, 'versions_inserted': 7}, 'orders': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}}
+Nov 27, 2026 10:59:27 AM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+ customer_id |       full_name       |      city       |     address      |  segment  |    phone     |           valid_from           |            valid_to            | is_current | src_op 
+-------------+-----------------------+-----------------+------------------+-----------+--------------+--------------------------------+--------------------------------+------------+--------
+         101 | ООО «Альфа-Снаб»      | Москва          | ул. Тверская, 1  | corporate | +74950000101 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         102 | ИП Петров             | Москва          | ул. Ленина, 15   | sme       | +74950000102 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         103 | ООО «Балтика-Опт»     | Санкт-Петербург | Невский пр., 20  | corporate | +78120000103 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         104 | Иванова А. С.         | Казань          | ул. Баумана, 7   | retail    | +79000000104 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         105 | ООО «Вектор»          | Екатеринбург    | ул. Малышева, 33 | sme       | +73430000105 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         106 | АО «Северсталь-Трейд» | Череповец       | ул. Мира, 30     | corporate | +78200000106 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+(6 rows)
+ account_id |      account_no      | owner_id | current_owner_id | status | current_status |           valid_from           |            valid_to            | is_current 
+------------+----------------------+----------+------------------+--------+----------------+--------------------------------+--------------------------------+------------
+          1 | 40702810000000000001 |      101 |              101 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          2 | 40702810000000000002 |      102 |              102 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          3 | 40702810000000000003 |      103 |              103 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          4 | 40702840000000000004 |      103 |              103 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          5 | 40817810000000000005 |      104 |              104 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          6 | 40702810000000000006 |      105 |              105 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          7 | 40702810000000000007 |      106 |              106 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+(7 rows)
+ order_id | customer_id | status |  amount   |           valid_from           |            valid_to            | is_current | src_op 
+----------+-------------+--------+-----------+--------------------------------+--------------------------------+------------+--------
+     5001 |         101 | new    | 125000.00 | 2026-01-12 07:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5002 |         102 | new    |  18400.50 | 2026-01-12 08:30:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5003 |         103 | new    | 990000.00 | 2026-01-13 06:15:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5004 |         104 | new    |   4200.00 | 2026-01-14 13:40:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5005 |         105 | new    |  56300.00 | 2026-01-15 09:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5006 |         106 | new    | 310000.00 | 2026-01-15 10:20:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+(6 rows)
+== 3. изменения в источнике: 02_wave_feb
+BEGIN
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 2
+UPDATE 1
+UPDATE 1
+UPDATE 1
+COMMIT
+   ...жду микробатчи Spark
+spark-cdc-1  | [cdc] batch 0: {'customers': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}, 'accounts': {'events': 7, 'close_candidates': 7, 'versions_inserted': 7}, 'orders': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}}
+spark-cdc-1  | [cdc] batch 1: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 5, 'close_candidates': 3, 'versions_inserted': 5}}
+== 3. изменения в источнике: 03_wave_mar
+BEGIN
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+COMMIT
+   ...жду микробатчи Spark
+spark-cdc-1  | [cdc] batch 0: {'customers': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}, 'accounts': {'events': 7, 'close_candidates': 7, 'versions_inserted': 7}, 'orders': {'events': 6, 'close_candidates': 6, 'versions_inserted': 6}}
+spark-cdc-1  | [cdc] batch 1: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 5, 'close_candidates': 3, 'versions_inserted': 5}}
+spark-cdc-1  | [cdc] batch 2: {'customers': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}, 'accounts': {'events': 3, 'close_candidates': 3, 'versions_inserted': 3}, 'orders': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}}
+== 3. изменения в источнике: 04_wave_apr
+BEGIN
+UPDATE 1
+UPDATE 1
+UPDATE 1
+DELETE 1
+UPDATE 1
+UPDATE 1
+COMMIT
+   ...жду микробатчи Spark
+spark-cdc-1  | [cdc] batch 1: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 5, 'close_candidates': 3, 'versions_inserted': 5}}
+spark-cdc-1  | [cdc] batch 2: {'customers': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}, 'accounts': {'events': 3, 'close_candidates': 3, 'versions_inserted': 3}, 'orders': {'events': 2, 'close_candidates': 2, 'versions_inserted': 2}}
+spark-cdc-1  | [cdc] batch 3: {'customers': {'events': 2, 'close_candidates': 1, 'versions_inserted': 1}, 'accounts': {'events': 1, 'close_candidates': 1, 'versions_inserted': 1}, 'orders': {'events': 3, 'close_candidates': 2, 'versions_inserted': 2}}
+== 4. история и запросы «на дату»
+Nov 27, 2026 11:01:31 AM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+ customer_id |       full_name       |      city       |        address        |  segment  |    phone     |           valid_from           |            valid_to            | is_current | src_op 
+-------------+-----------------------+-----------------+-----------------------+-----------+--------------+--------------------------------+--------------------------------+------------+--------
+         101 | ООО «Альфа-Снаб»      | Москва          | ул. Тверская, 1       | corporate | +74950000101 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         102 | ИП Петров             | Москва          | ул. Ленина, 15        | sme       | +74950000102 | 2026-01-10 06:00:00.000000 UTC | 2026-02-05 07:00:00.000000 UTC | false      | r      
+         102 | ИП Петров             | Санкт-Петербург | ул. Садовая, 5        | sme       | +74950000102 | 2026-02-05 07:00:00.000000 UTC | 2026-04-03 09:00:00.000000 UTC | false      | u      
+         102 | ИП Петров             | Москва          | Ленинградский пр., 80 | sme       | +74950000102 | 2026-04-03 09:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+         103 | ООО «Балтика-Опт»     | Санкт-Петербург | Невский пр., 20       | corporate | +78120000103 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         104 | Иванова А. С.         | Казань          | ул. Баумана, 7        | retail    | +79000000999 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         105 | ООО «Вектор»          | Екатеринбург    | ул. Малышева, 33      | sme       | +73430000105 | 2026-01-10 06:00:00.000000 UTC | 2026-03-10 07:00:00.000000 UTC | false      | r      
+         105 | ООО «Вектор»          | Екатеринбург    | ул. Малышева, 33      | corporate | +73430000105 | 2026-03-10 07:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+         106 | АО «Северсталь-Трейд» | Череповец       | ул. Мира, 30          | corporate | +78200000106 | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+         107 | ООО «Юг-Логистик»     | Ростов-на-Дону  | пр. Будённовский, 9   | sme       | +78630000107 | 2026-03-12 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | c      
+(10 rows)
+ account_id |      account_no      | owner_id | current_owner_id | status | current_status |           valid_from           |            valid_to            | is_current 
+------------+----------------------+----------+------------------+--------+----------------+--------------------------------+--------------------------------+------------
+          1 | 40702810000000000001 |      101 |              101 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          2 | 40702810000000000002 |      102 |              101 | active | active         | 2026-01-10 06:00:00.000000 UTC | 2026-02-20 12:00:00.000000 UTC | false      
+          2 | 40702810000000000002 |      105 |              101 | active | active         | 2026-02-20 12:00:00.000000 UTC | 2026-03-15 08:00:00.000000 UTC | false      
+          2 | 40702810000000000002 |      101 |              101 | active | active         | 2026-03-15 08:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          3 | 40702810000000000003 |      103 |              103 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          4 | 40702840000000000004 |      103 |              103 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          5 | 40817810000000000005 |      104 |              104 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          6 | 40702810000000000006 |      105 |              105 | active | closed         | 2026-01-10 06:00:00.000000 UTC | 2026-03-03 06:30:00.000000 UTC | false      
+          6 | 40702810000000000006 |      105 |              105 | frozen | closed         | 2026-03-03 06:30:00.000000 UTC | 2026-04-01 07:00:00.000000 UTC | false      
+          6 | 40702810000000000006 |      105 |              105 | closed | closed         | 2026-04-01 07:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          7 | 40702810000000000007 |      106 |              106 | active | active         | 2026-01-10 06:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+          8 | 40702810000000000008 |      107 |              107 | active | active         | 2026-03-12 06:05:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       
+(12 rows)
+ order_id | customer_id |  status   |  amount   |           valid_from           |            valid_to            | is_current | src_op 
+----------+-------------+-----------+-----------+--------------------------------+--------------------------------+------------+--------
+     5001 |         101 | new       | 125000.00 | 2026-01-12 07:00:00.000000 UTC | 2026-02-01 07:00:00.000000 UTC | false      | r      
+     5001 |         101 | paid      | 125000.00 | 2026-02-01 07:00:00.000000 UTC | 2026-02-10 06:00:00.000000 UTC | false      | u      
+     5001 |         101 | shipped   | 125000.00 | 2026-02-10 06:00:00.000000 UTC | 2026-02-14 15:00:00.000000 UTC | false      | u      
+     5001 |         101 | delivered | 125000.00 | 2026-02-14 15:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+     5002 |         102 | new       |  18400.50 | 2026-01-12 08:30:00.000000 UTC | 2026-02-02 11:00:00.000000 UTC | false      | r      
+     5002 |         102 | paid      |  18400.50 | 2026-02-02 11:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+     5003 |         103 | new       | 990000.00 | 2026-01-13 06:15:00.000000 UTC | 2026-02-01 07:00:00.000000 UTC | false      | r      
+     5003 |         103 | paid      | 990000.00 | 2026-02-01 07:00:00.000000 UTC | 2026-03-02 14:45:00.000000 UTC | false      | u      
+     5003 |         103 | cancelled | 990000.00 | 2026-03-02 14:45:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+     5004 |         104 | new       |   4200.00 | 2026-01-14 13:40:00.000000 UTC | 2026-11-27 11:00:50.327000 UTC | false      | r      
+     5005 |         105 | new       |  56300.00 | 2026-01-15 09:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5006 |         106 | new       | 310000.00 | 2026-01-15 10:20:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | r      
+     5007 |         107 | new       |  77000.00 | 2026-03-12 07:00:00.000000 UTC | 2026-04-02 07:00:00.000000 UTC | false      | c      
+     5007 |         107 | paid      |  77000.00 | 2026-04-02 07:00:00.000000 UTC | 2026-04-05 07:00:00.000000 UTC | false      | u      
+     5007 |         107 | shipped   |  77000.00 | 2026-04-05 07:00:00.000000 UTC | 9999-12-31 00:00:00.000000 UTC | true       | u      
+(15 rows)
+Nov 27, 2026 11:01:32 AM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+      account_no      | owner_on_2026_03_01 |    owner_name_then    | owner_now 
+----------------------+---------------------+-----------------------+-----------
+ 40702810000000000001 |                 101 | ООО «Альфа-Снаб»      |       101 
+ 40702810000000000002 |                 105 | ООО «Вектор»          |       101 
+ 40702810000000000003 |                 103 | ООО «Балтика-Опт»     |       103 
+ 40702810000000000006 |                 105 | ООО «Вектор»          |       105 
+ 40702810000000000007 |                 106 | АО «Северсталь-Трейд» |       106 
+ 40702840000000000004 |                 103 | ООО «Балтика-Опт»     |       103 
+ 40817810000000000005 |                 104 | Иванова А. С.         |       104 
+(7 rows)
+ order_id | status_before_cancel |          cancelled_at          
+----------+----------------------+--------------------------------
+     5003 | paid                 | 2026-03-02 14:45:00.000000 UTC 
+(1 row)
+   as_of    |      city       |        address        
+------------+-----------------+-----------------------
+ 2026-01-20 | Москва          | ул. Ленина, 15        
+ 2026-03-01 | Санкт-Петербург | ул. Садовая, 5        
+ 2026-05-01 | Москва          | Ленинградский пр., 80 
+(3 rows)
+ city_at_order_time | orders |  amount   
+--------------------+--------+-----------
+ Санкт-Петербург    |      1 | 990000.00 
+ Череповец          |      1 | 310000.00 
+ Москва             |      2 | 143400.50 
+ Ростов-на-Дону     |      1 |  77000.00 
+ Екатеринбург       |      1 |  56300.00 
+ Казань             |      1 |   4200.00 
+(6 rows)
+Nov 27, 2026 11:01:35 AM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+        tbl         | keys_with_bad_current 
+--------------------+-----------------------
+ dim_order_overlaps |                     0 
+ dim_account        |                     0 
+ dim_customer       |                     0 
+(3 rows)
+    tbl    | current_versions | all_versions 
+-----------+------------------+--------------
+ accounts  |                8 |           12 
+ orders    |                6 |           15 
+ customers |                7 |           10 
+(3 rows)
+ src_table | op | events 
+-----------+----+--------
+ accounts  | c  |      1 
+ accounts  | r  |      7 
+ accounts  | u  |      4 
+ customers | c  |      1 
+ customers | r  |      6 
+ customers | u  |      5 
+ orders    | c  |      1 
+ orders    | d  |      1 
+ orders    | r  |      6 
+ orders    | u  |      8 
+(10 rows)
+     snapshot_id     |        committed_at         | operation 
+---------------------+-----------------------------+-----------
+ 2713435682879560564 | 2026-11-27 10:58:43.831 UTC | overwrite 
+ 7956181505911451244 | 2026-11-27 10:58:44.261 UTC | overwrite 
+ 4356686645729656813 | 2026-11-27 10:59:49.607 UTC | overwrite 
+  390033671756956077 | 2026-11-27 10:59:50.038 UTC | overwrite 
+ 6075555542020851681 | 2026-11-27 11:00:19.514 UTC | overwrite 
+ 3683411084399398602 | 2026-11-27 11:00:19.998 UTC | overwrite 
+ 3423804372342835407 | 2026-11-27 11:01:04.377 UTC | overwrite 
+ 6502792805842112402 | 2026-11-27 11:01:04.931 UTC | overwrite 
+(8 rows)
+NAMES                      IMAGE                                                STATUS                   PORTS
+pr2-var1-spark-cdc-1       apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   Up 6 minutes             0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+pr2-var1-trino-1           trinodb/trino:476                                    Up 6 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+pr2-var1-lakekeeper-1      quay.io/lakekeeper/catalog:v0.9.5                    Up 6 minutes (healthy)   0.0.0.0:8181->8181/tcp, [::]:8181->8181/tcp
+pr2-var1-connect-1         quay.io/debezium/connect:2.7.3.Final                 Up 6 minutes (healthy)   0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
+pr2-var1-kafka-ui-1        provectuslabs/kafka-ui:v0.7.2                        Up 6 minutes             0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+pr2-var1-lakekeeper-db-1   postgres:16-alpine                                   Up 6 minutes (healthy)   5432/tcp
+pr2-var1-pg-erp-1          postgres:16-alpine                                   Up 6 minutes (healthy)   0.0.0.0:5442->5432/tcp, [::]:5442->5432/tcp
+pr2-var1-kafka-1           apache/kafka:3.8.0                                   Up 6 minutes (healthy)   0.0.0.0:9094->9094/tcp, [::]:9094->9094/tcp
+pr2-var1-minio-1           minio/minio:latest                                   Up 6 minutes (healthy)   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+SERVICE              STATE     STATUS
+connect              running   Up 6 minutes (healthy)
+kafka                running   Up 6 minutes (healthy)
+kafka-ui             running   Up 6 minutes
+lakekeeper           running   Up 6 minutes (healthy)
+lakekeeper-db        running   Up 6 minutes (healthy)
+lakekeeper-migrate   exited    Exited (0) 6 minutes ago
+minio                running   Up 6 minutes (healthy)
+minio-init           exited    Exited (0) 6 minutes ago
+pg-erp               running   Up 6 minutes (healthy)
+setup                exited    Exited (0) 6 minutes ago
+spark-cdc            running   Up 6 minutes
+trino                running   Up 6 minutes (healthy)
+NAME                       CPU %     MEM USAGE / LIMIT
+pr2-var1-spark-cdc-1       2.34%     1.375GiB / 2.441GiB
+pr2-var1-trino-1           14.60%    925.3MiB / 2GiB
+pr2-var1-lakekeeper-1      0.00%     12.1MiB / 11.67GiB
+pr2-var1-connect-1         1.94%     455.4MiB / 11.67GiB
+pr2-var1-kafka-ui-1        0.10%     252.3MiB / 11.67GiB
+pr2-var1-lakekeeper-db-1   2.61%     98.3MiB / 11.67GiB
+pr2-var1-pg-erp-1          0.01%     33.81MiB / 11.67GiB
+pr2-var1-kafka-1           6.60%     431.8MiB / 11.67GiB
+pr2-var1-minio-1           4.08%     161.1MiB / 11.67GiB

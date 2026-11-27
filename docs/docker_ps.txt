@@ -1,0 +1,10 @@
+NAMES                      IMAGE                                                STATUS                   PORTS
+pr2-var1-spark-cdc-1       apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   Up 6 minutes             0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+pr2-var1-trino-1           trinodb/trino:476                                    Up 6 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+pr2-var1-lakekeeper-1      quay.io/lakekeeper/catalog:v0.9.5                    Up 6 minutes (healthy)   0.0.0.0:8181->8181/tcp, [::]:8181->8181/tcp
+pr2-var1-connect-1         quay.io/debezium/connect:2.7.3.Final                 Up 6 minutes (healthy)   0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
+pr2-var1-kafka-ui-1        provectuslabs/kafka-ui:v0.7.2                        Up 6 minutes             0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+pr2-var1-lakekeeper-db-1   postgres:16-alpine                                   Up 6 minutes (healthy)   5432/tcp
+pr2-var1-pg-erp-1          postgres:16-alpine                                   Up 6 minutes (healthy)   0.0.0.0:5442->5432/tcp, [::]:5442->5432/tcp
+pr2-var1-kafka-1           apache/kafka:3.8.0                                   Up 6 minutes (healthy)   0.0.0.0:9094->9094/tcp, [::]:9094->9094/tcp
+pr2-var1-minio-1           minio/minio:latest                                   Up 6 minutes (healthy)   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
